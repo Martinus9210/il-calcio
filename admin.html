@@ -1,0 +1,90 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administración · Il Calcio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5ef;color:#143d34;font:16px/1.5 system-ui}header{background:#103e36;color:white}main,nav{max-width:1080px;margin:auto;padding:24px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:inherit}small{letter-spacing:2px;color:#bdea9f}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:21px}section,dialog{background:white;padding:22px;border:0;border-radius:18px;margin-bottom:20px;color:inherit}dialog{margin:auto;max-width:min(440px,94%)}dialog::backdrop{background:#103e3688}form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{flex:1;min-width:120px;font-size:14px;font-weight:600}input,select,button{padding:11px;border:1px solid #c7d7ce;border-radius:9px;font:inherit;color:inherit;background:white}input,select{width:100%;display:block;font-size:16px}button{cursor:pointer;background:#e6f4e3;border:0;font-weight:600}.main{background:#12644e;color:white}.remove{background:#fff0eb;color:#9e3422}button:hover{filter:brightness(.93)}.row{padding:14px 0;border-top:1px solid #e4ebe5}.row div:first-child{flex:1;min-width:190px}.row span{display:block;color:#567065;font-size:14px}#status:not(:empty){background:#fff2c9;padding:14px;border-radius:10px;margin-bottom:18px}#preview{margin:14px 0 0;color:#436758}button:disabled{opacity:.5}
+</style>
+<style>body{background:#f4f6f1;margin:auto;max-width:1130px;padding:0 20px 40px;color:#122f27;font:15px/1.5 Arial,sans-serif}header,.brand,nav,.hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0;background:none;color:inherit}.brand{font:bold italic 24px Arial;letter-spacing:-1px}nav{margin:0;padding:0}nav a{background:transparent;font-weight:bold;text-decoration:none;padding:10px;color:inherit}nav a:hover{background:#ccf66d;color:#112d27;border-radius:12px}.hero{background:#112d27;color:white;position:relative;overflow:hidden;padding:26px;border-radius:20px;isolation:isolate}.hero svg{position:absolute;height:100%;right:0;z-index:-1}.hero small{color:#ccf66d}.hero h1{margin:2px 0;font-size:32px}.hero input{color:#112d27}main{padding:0;margin:0;max-width:none}@media(max-width:750px){.hero svg{opacity:.23;right:-110px}body{padding:0 12px 24px}nav{gap:2px}nav a{padding:7px}}</style><header><div class="brand"><img id=clubMark src=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTEyZDI3Ii8+PHBhdGggZmlsbD0iI2NjZjY2ZCIgZD0iTTI1IDIxSDQwTDMxIDc5SDE2Wk01MCAyMUg4Nkw4MyAzNUg2Mkw1NyA2NUg3OUw3NiA3OUg0MFoiLz48L3N2Zz4NCg== width=44 alt=""> IL CALCIO</div><nav><a href="/admin">Agenda</a><a href="/admin/clientes">Clientes</a><a href="/admin/fijos">Turnos fijos</a><a href="/">WhatsApp</a></nav></header><div class="hero"><svg viewBox="0 0 460 180" aria-hidden="true"><g transform="rotate(-20 240 90)" stroke="#77a991" fill="#205740" stroke-width="2"><rect x="107" y="-55" width="325" height="310"/><path d="M107 90H432"/><circle cx="269" cy="90" r="52"/><circle cx="269" cy="90" r="4" fill="white"/></g><g stroke="#14372b" stroke-width="3"><circle cx="308" cy="99" r="65" fill="#0b2b21" opacity=".5"/><circle cx="301" cy="87" r="65" fill="#cefa71"/><path fill="#14372b" d="M265 69L293 49 321 69 310 102 276 102ZM241 61L256 70 245 100 237 96ZM319 26L345 40 335 48 314 38ZM364 78L348 84 346 111 359 114ZM273 145L276 130 307 130 316 150Z"/><path fill="none" d="M256 70L265 69M293 49L297 31 315 33M321 69L348 84M310 102L307 130M276 102L256 117 276 130M256 117L245 100M346 111L327 137 313 141"/></g></svg><div><small>TUNUYÁN · ADMINISTRACIÓN LOCAL</small><h1>Turnos fijos</h1>Reservas semanales</div></div>
+<main style="padding-top:18px"><p>Cancha 1 · 60 minutos · $20.000 por fecha · Hora de Mendoza</p>
+<section><h2>Nueva reserva semanal</h2>
+<form id="create"><label>Cliente<input id="client" required maxlength="40" placeholder="Nombre o equipo"></label><label>Teléfono opcional<input id="phone" type="tel" placeholder="+54 …"></label>
+<label>Primera fecha<input id="first" type="date" required></label><label>Hora<select id="hour"></select></label>
+<label>Semanas<input id="weeks" type="number" min="2" max="52" value="8" required></label>
+<button class="main">Crear serie</button></form><p id="preview"></p></section>
+<div id="status" role="status"></div>
+<section><h2>Reservas semanales</h2><select aria-label="Elegir serie" id="series"></select><p id="count"></p><div id="list"></div></section>
+</main>
+<dialog id="edit"><h2 id="title"></h2><p id="detail"></p>
+<form id="change"><label id="newDate">Nueva fecha<input type="date" id="dest" required></label><label id="newTime">Hora<select id="time"></select></label>
+<p>Las demás fechas se mantienen sin cambios.</p><button type="button" onclick="$('edit').close()">Volver</button><button id="save" class="main">Confirmar</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+let data,action
+for(let h=9;h<24;h++)for(const id of ['hour','time'])$(id).add(new Option(h+':00',h))
+$('hour').value=20
+function preview(){
+ const n=+$('weeks').value,d=$('first').value
+ $('preview').textContent=d&&Number.isInteger(n)&&n>=2&&n<=52?n+' turnos desde el '+fmt(d)+' hasta el '+fmt(new Date(Date.parse(d)+(n-1)*604800000).toISOString().slice(0,10))+'.':'Elegí entre 2 y 52 semanas.'
+}
+$('create').oninput=preview
+async function load(reset=false){
+ const selected=$('series').value
+ data=await (await fetch('/fijos')).json()
+ if(data.error)throw Error(data.error)
+ $('first').min=$('dest').min=data.today
+ if(!$('first').value)$('first').value=new Date(Date.parse(data.today)+86400000).toISOString().slice(0,10)
+ preview()
+ const groups=new Map()
+ for(const r of data.rows)groups.set(r.series,r)
+ $('series').replaceChildren()
+ for(const r of groups.values())$('series').add(new Option(r.label+' · '+fmt(r.original)+' · '+r.hour+':00',r.series))
+ if(!reset&&groups.has(selected))$('series').value=selected
+ $('series').hidden=!groups.size
+ draw()
+}
+function draw(){
+ const rows=data.rows.filter(r=>r.series===$('series').value).sort((a,b)=>a.original.localeCompare(b.original))
+ $('count').textContent=rows.length?rows.filter(r=>!r.canceled).length+' de '+rows.length+' fechas sin cancelar. Podés cambiar una sola fecha.':'Todavía no hay turnos fijos.'
+ $('list').replaceChildren()
+ for(const r of rows){
+ const row=document.createElement('div'),info=document.createElement('div'),detail=document.createElement('span')
+ row.className='row'
+ info.textContent=fmt(r.day)+' · '+r.start+':00'
+ const past=Date.parse(r.day)+r.start*3600000<=data.now
+ detail.textContent=r.canceled?'Cancelado · horario liberado':(r.day!==r.original||r.start!==r.hour?'Movido desde '+fmt(r.original)+' '+r.hour+':00 · ':'')+(r.paid?'Cobrado $'+r.paid.toLocaleString('es-AR')+' · cancelación bloqueada':'Sin pagos')
+ info.append(detail);row.append(info)
+ if(!past&&!r.canceled)for(const op of r.paid?['move']:['move','cancel']){
+ const btn=document.createElement('button')
+ btn.textContent=op==='move'?'Mover esta fecha':'Cancelar esta fecha'
+ if(op==='cancel')btn.className='remove'
+ btn.onclick=()=>openEdit(r,op);row.append(btn)
+ }
+ $('list').append(row)
+ }
+}
+function openEdit(r,op){
+ const cancel=op==='cancel'
+ action={op,id:r.id,day:r.day,fromDay:r.day,fromStart:r.start}
+ $('title').textContent=cancel?'¿Cancelar solo este turno?':'Mover solo este turno'
+ $('detail').textContent=r.label+' · '+fmt(r.day)+' · '+r.start+':00'+(r.paid?' · Se conserva el pago.':'')
+ $('newDate').hidden=$('newTime').hidden=$('dest').disabled=cancel
+ $('dest').value=r.day;$('time').value=r.start
+ $('save').textContent=cancel?'Sí, cancelar esta fecha':'Guardar cambio'
+ $('edit').showModal()
+}
+async function submit(b){
+ for(const btn of document.querySelectorAll('button'))btn.disabled=true
+ try{
+ const res=await fetch('/agenda',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,role:'staff'})})
+ const result=await res.json()
+ if(result.error)throw Error(result.error)
+ $('status').textContent=b.op==='book'?b.weeks+' fechas creadas.':b.op==='move'?'Se movió una sola fecha.':'Se canceló una sola fecha. El horario quedó libre.'
+ await load(b.op==='book')
+ }catch(e){$('status').textContent=e.message}
+ finally{for(const btn of document.querySelectorAll('button'))btn.disabled=false;$('status').scrollIntoView({block:'nearest'})}
+}
+$('series').onchange=draw
+$('create').onsubmit=e=>{e.preventDefault();submit({op:'book',label:$('client').value,phone:$('phone').value,day:$('first').value,start:+$('hour').value,weeks:+$('weeks').value})}
+$('change').onsubmit=e=>{e.preventDefault();$('edit').close();if(action.op==='move')Object.assign(action,{day:$('dest').value,start:+$('time').value});submit(action)}
+load().catch(e=>$('status').textContent=e.message)
+</script></html>

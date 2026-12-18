@@ -1,0 +1,128 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il Calcio · Demo interactiva</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui;background:#f4f6f1;color:#153a34}nav{background:#112d27;color:white;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;flex-wrap:wrap}button{font:inherit;background:transparent;color:inherit;border:0;padding:9px 13px;border-radius:20px;cursor:pointer}button.active,button:hover,.go{background:#ccf66d;color:#112d27}dialog{border:none;border-radius:22px;padding:25px;width:min(92%,480px);color:inherit}dialog::backdrop{background:#092c23aa}h1{font-size:26px;margin:6px 0}small{font-weight:bold;letter-spacing:1.6px}li{margin:10px 0}ol{padding-left:22px}#restart{color:#933828}summary{cursor:pointer}@media(max-width:620px){nav{gap:0;display:grid;grid-template-columns:repeat(3,1fr)}button{padding:9px 4px;font-size:14px}}
+</style>
+<nav><button data-page="client">Cliente</button><button data-page="staff">Encargado</button><button data-page="agenda">Agenda</button><button data-page="fixed">Turnos fijos</button><button data-page="people">Clientes</button><button onclick="guide.showModal()">Ayuda · Demo</button></nav>
+<details style="text-align:center;padding:6px"><summary>Probar confirmación del mediodía</summary><div>Primero reservá para mañana después de las 13:30. Luego avanzá el reloj de Mendoza.</div><button class="go" id="noon">Mañana 12:00</button> <button class="go" id="limit" disabled>Avanzar a 13:30</button><div id="clock"></div></details><div id="view">Abrí este archivo en un navegador con JavaScript para comenzar.</div>
+<dialog id="guide"><small>IL CALCIO · TUNUYÁN</small><h1>Probá una reserva</h1>
+<p>Usá datos ficticios. Los dos chats se simulan en este dispositivo. Nada se envía a WhatsApp ni se cobra.</p>
+<ol><li>Como <b>Cliente</b>, elegí Reservar cancha, mañana y las 21:00 en Más horarios. Confirmá.</li>
+<li>En <b>Encargado</b>, mirá el aviso y elegí Registrar pago, mañana y el turno de Martín. Confirmá el cobro.</li>
+<li>En <b>Agenda</b>, elegí mañana. Comprobá los $20.000 cobrados y buscá a Martín en <b>Clientes</b>.</li>
+<li>Probá anotar otro turno buscando «0101». En <b>Turnos fijos</b>, cancelá solo una fecha.</li></ol>
+<p>La prueba dura hasta que cierres o recargues el archivo. Para dar tu opinión, contale a quien te lo pasó qué paso te resultó difícil.</p>
+<button class="go" onclick="guide.close()">Continuar</button> <button id="restart" onclick="if(confirm('¿Borrar la prueba y volver al inicio?'))location.reload()">Reiniciar demo</button></dialog>
+<script>
+const pages=PAGES_HERE
+const render=RENDER_HERE
+let turns=[],events=[],page='client'
+let simulated=null;const now=()=>simulated??(Date.now()-10800000),dayOf=t=>new Date(t).toISOString().slice(0,10),today=()=>dayOf(now())
+const future=(d,h)=>Date.parse(d)+3600000*h>now()
+function check(ok,msg){if(!ok)throw Error(msg)}
+function free(day,h){return !turns.some(r=>r.day===day&&r.start===h&&!r.canceled)}
+function state(day){
+ day=day||today()
+ return {day,now:now(),today:today(),slots:Array.from({length:15},(_,i)=>9+i).filter(h=>future(day,h)&&free(day,h)),rows:turns.filter(r=>r.day===day).sort((a,b)=>a.start-b.start)}
+}
+function event(r,event){events.push({id:events.length+1,day:r.day,hour:r.start,event,label:r.label})}
+function checkAll(b){
+ let accepted=false
+ for(const r of turns.filter(r=>r.day===today())){
+ const match=b&&r.id===b.id&&r.day===b.day&&r.start===b.start&&r.confirmation?.deadline===b.deadline&&r.phone===(b.profile==='lucas'?'+12025550102':'+12025550101')
+ const change=dailyCheck(r,now(),{hour:12,release:true},match)
+ if(!change)continue
+ if(change.status==='confirmed')accepted=true
+ if(change.cancel){r.canceled=1;r.actor='Sistema'}
+ r.confirmation=change;event(r,change.event)
+ }
+ return accepted
+}
+function act(b){
+ if(b.op==='confirmAttendance'){
+ check(checkAll(b),'El plazo terminó o el turno cambió.')
+ return state(b.day)
+ }
+ const {op,day,start}=b,staff=b.role==='staff',owner=staff?'encargado':b.profile==='lucas'?'lucas':'cliente'
+ if(op==='book'||op==='move'){
+ check(Number.isInteger(start)&&start>=9&&start<24&&/^\d{4}-\d\d-\d\d$/.test(day)&&dayOf(Date.parse(day))===day&&future(day,start),'Revisá la fecha y hora.')
+ }
+ if(op==='book'){
+ const weeks=b.weeks??1,label=staff?(b.label||'').trim():owner==='lucas'?'Lucas':'Martín'
+ const phone=staff?(b.phone||'').trim().replace(/[ ()-]/g,'').replace(/^00/,'+').replace(/^(?=\d)/,'+'):owner==='lucas'?'+12025550102':'+12025550101'
+ check(/^[\p{L}][\p{L} .'-]{0,39}$/u.test(label),'Ingresá un nombre válido.')
+ check(!phone||/^\+[1-9]\d{7,14}$/.test(phone),'Revisá el teléfono internacional.')
+ check(Number.isInteger(weeks)&&weeks>=1&&weeks<=(staff?52:1),'Revisá la cantidad de semanas.')
+ const series=weeks>1?'F'+(turns.length+1):null
+ const dates=Array.from({length:weeks},(_,i)=>dayOf(Date.parse(day)+i*604800000))
+ for(const d of dates)check(free(d,start),'Horario ocupado el '+d+'. No se guardó la reserva.')
+ for(const d of dates){
+ const r={created:now(),id:turns.length+1,day:d,original:d,hour:start,start,end:start+1,series,label,phone,manual:staff,owner,source:series?'Fijo':staff?'Manual':'WhatsApp',total:20000,paid:0,canceled:0,absent:0}
+ turns.push(r);event(r,'Reserva')
+ }
+ }else{
+ const r=turns.find(t=>t.id===b.id)
+ check(r&&!r.canceled&&(staff||r.owner===owner),'Turno no disponible.')
+ if(b.fromDay)check(r.day===b.fromDay&&r.start===b.fromStart,'El horario cambió. Actualizá la agenda.')
+ if(op==='move'){
+ check(staff&&future(r.day,r.start)&&free(day,start),'El destino está ocupado o el turno ya empezó.')
+ Object.assign(r,{confirmation:null,created:now(),day,start,end:start+1});event(r,'Reprogramación')
+ }else if(op==='cancel'){
+ check(!r.paid&&future(r.day,r.start),'El turno tiene un pago o ya comenzó.')
+ r.confirmation=null;r.canceled=1;r.actor=staff?'Personal':'Cliente';event(r,'Cancelación')
+ }else if(op==='pay'){
+ check(staff&&r.paid===b.before&&b.amount===r.total-r.paid&&b.amount>0,'Revisá el saldo actualizado.')
+ r.paid=r.total
+ }else if(op==='absent'){check(staff&&!future(r.day,r.end),'Esperá a que termine el turno.');r.absent=1}
+ }
+ return state(day)
+}
+function clients(){
+ const map=new Map()
+ for(const r of turns.slice().reverse()){
+ const k=r.phone||'sin'+r.id
+ if(!map.has(k))map.set(k,{phone:r.phone,names:[],history:[],total:0,canceled:0,byClient:0})
+ const g=map.get(k);g.history.push(r);g.total++;g.canceled+=r.canceled;if(r.actor==='Cliente')g.byClient++
+ if(!g.names.includes(r.label))g.names.push(r.label)
+ }
+ return [...map.values()]
+}
+async function request(path,opt={}){
+ const u=new URL(path,'https://demo.invalid')
+ let data
+ try{checkAll();data=opt.body?act(JSON.parse(opt.body)):u.pathname==='/attendance'?turns.filter(r=>r.day===today()&&r.confirmation):u.pathname==='/clientes'?clients():u.pathname==='/avisos'?events:u.pathname==='/fijos'?{now:now(),today:today(),rows:turns.filter(r=>r.series).reverse()}:state(u.searchParams.get('day'))}
+ catch(e){data={error:e.message}}
+ return {ok:!data.error,json:async()=>JSON.parse(JSON.stringify(data))}
+}
+function csv(day){
+ const rows=state(day).rows.map(r=>[day,r.start+':00',r.label,r.source,r.canceled?'Cancelado':r.absent?'Ausente':'Confirmado',r.canceled?0:r.total,r.paid,r.canceled?0:r.total-r.paid].join(';'))
+ return 'data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeffFecha;Hora;Cliente;Origen;Estado;Reservado;Cobrado;Pendiente\r\n'+rows.join('\r\n'))
+}
+const view=document.getElementById('view'),guide=document.getElementById('guide')
+const root=view.attachShadow({mode:'open'})
+let timers=[]
+function go(name){
+ timers.forEach(clearInterval);timers=[]
+ page=name
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name))
+ const isChat=['staff','client'].includes(name),key=isChat?'chat':name
+ const css='header,footer{display:none!important}.screen{padding-top:12px!important} '+(isChat?'main{display:block;max-width:560px;margin:auto}section{height:calc(100vh - 135px);height:calc(100dvh - 135px);min-height:320px}#'+(name==='staff'?'client':'staff')+'{display:none}':'#planilla header{display:flex!important}')
+ root.innerHTML='<div class="screen">'+pages[key]+'</div><style>'+css+'</style>'
+ const doc={getElementById:id=>root.getElementById(id),querySelectorAll:s=>root.querySelectorAll(s),createElement:t=>document.createElement(t),get activeElement(){return root.activeElement}}
+ window.ui=render[key](doc,request,(fn,n)=>{const timer=setInterval(fn,n);timers.push(timer);return timer},{csv})
+ window.scrollTo(0,0)
+}
+root.addEventListener('click',e=>{
+ const href=e.target.closest('a')?.getAttribute('href')
+ if(href?.startsWith('/admin')){e.preventDefault();go('agenda')}
+ if(href==='#planilla'||href==='/admin#planilla'){e.preventDefault();root.getElementById('planilla')?.scrollIntoView()}
+})
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page))
+const noon=document.getElementById('noon'),limit=document.getElementById('limit')
+ function advance(t){
+ simulated=t;checkAll();document.getElementById('clock').textContent='Hora simulada '+new Date(t).toISOString().slice(0,16).replace('T',' ')
+ go('client')
+ }
+ noon.onclick=()=>{advance(Date.parse(today())+36*3600000);noon.disabled=true;limit.disabled=false}
+ limit.onclick=()=>{advance(simulated+5400000);limit.disabled=true}
+ go('client');guide.showModal()
+</script></html>

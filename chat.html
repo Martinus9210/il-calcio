@@ -1,0 +1,239 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Il Calcio · WhatsApp</title>
+<style>
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:0 14px;background:#f4f6f1;color:#12382e;font:16px/1.45 system-ui}header,nav,form,.brand{display:flex;align-items:center;gap:10px;justify-content:space-between}header{padding:18px 0}.brand{font:bold italic 22px Arial}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:20px}section{display:flex;flex-direction:column;background:#ede8df;background-image:radial-gradient(#dcd8ce 1px,transparent 1px);background-size:16px 16px;border-radius:20px;height:clamp(520px,77dvh,830px);overflow:hidden;box-shadow:0 4px 16px #11332914}nav{background:#075e54;color:white;padding:13px 16px}nav img{border-radius:50%}nav b{flex:1}small{display:block;font-weight:400}article{flex:1;overflow:auto;padding:16px}p{white-space:pre-line;overflow-wrap:anywhere;width:fit-content;max-width:94%;padding:11px 15px;border-radius:3px 14px 14px;background:white;margin:8px 0;box-shadow:0 1px 3px #0001}.out{margin-left:auto;background:#d9fdd3;border-radius:14px 3px 14px 14px}button,select,input{font:inherit;border:0;border-radius:12px;padding:12px;background:white;color:#08634e}button{cursor:pointer;font-weight:600}button:hover{background:#d9fdd3}aside{display:grid;gap:5px;width:min(100%,330px)}form{padding:10px;background:#f6f8f6}input{min-width:0;flex:1}form button:last-child{background:#08775f;color:white}a{color:#075e54;font-weight:600}nav a{color:white}footer{padding:16px 0;font-size:14px}time{display:block;text-align:right;font-size:11px;color:#57746a}select{max-width:116px}summary{cursor:pointer;background:white;padding:13px;border-radius:10px;font-weight:bold;color:#08634e}details button{width:100%;margin-top:4px}
+</style>
+<header><div class="brand"><img class=clubMark src=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTEyZDI3Ii8+PHBhdGggZmlsbD0iI2NjZjY2ZCIgZD0iTTI1IDIxSDQwTDMxIDc5SDE2Wk01MCAyMUg4Nkw4MyAzNUg2Mkw1NyA2NUg3OUw3NiA3OUg0MFoiLz48L3N2Zz4NCg== width=44 alt=""> IL CALCIO</div><a href="/admin">Administración →</a></header>
+<main><section id="client"><nav><img class=clubMark src=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTEyZDI3Ii8+PHBhdGggZmlsbD0iI2NjZjY2ZCIgZD0iTTI1IDIxSDQwTDMxIDc5SDE2Wk01MCAyMUg4Nkw4MyAzNUg2Mkw1NyA2NUg3OUw3NiA3OUg0MFoiLz48L3N2Zz4NCg== width=44 alt=""><b>Il Calcio<small>Cliente</small></b><select aria-label="Perfil de prueba"><option value="cliente">Martín</option><option value="lucas">Lucas</option></select></nav><article role="log"></article><form><button type="button">Volver al menú</button></form></section>
+<section id="staff"><nav><img class=clubMark src=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTEyZDI3Ii8+PHBhdGggZmlsbD0iI2NjZjY2ZCIgZD0iTTI1IDIxSDQwTDMxIDc5SDE2Wk01MCAyMUg4Nkw4MyAzNUg2Mkw1NyA2NUg3OUw3NiA3OUg0MFoiLz48L3N2Zz4NCg== width=44 alt=""><b>Il Calcio<small>Encargado</small></b><a href="/admin#planilla">Planilla</a></nav><article role="log"></article><form><button type="button">Menú</button><input placeholder="Escribí hola" aria-label="Mensaje del encargado" maxlength="40" required><button>Enviar</button></form></section></main>
+<footer>Simulador local · Cancha 1 · Hora de Mendoza · Sin mensajes ni pagos reales.</footer>
+<script>
+const fmt=d=>d.split('-').reverse().join('/'),money=n=>'$'+n.toLocaleString('es-AR')
+async function api(url,b){
+ const res=await fetch(url,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{})
+ const data=await res.json()
+ if(data.error)throw Error(data.error)
+ return data
+}
+function mount(role){
+ const root=document.getElementById(role),staff=role==='staff',log=root.querySelector('article'),form=root.querySelector('form'),select=root.querySelector('select')
+ let busy=false,ask=null,shown=''
+ function say(text,out=false){
+  const p=document.createElement('p'),t=document.createElement('time')
+  p.textContent=text;p.className=out?'out':''
+  t.textContent=new Date().toLocaleTimeString('es-AR',{timeZone:'America/Argentina/Mendoza',hour:'2-digit',minute:'2-digit'})+(out?' ✓✓':'')
+  p.append(t);log.append(p);log.scrollTop=log.scrollHeight
+ }
+ async function run(label,fn){
+  if(busy)return
+  busy=true;if(select)select.disabled=true
+  log.querySelectorAll('aside').forEach(n=>n.remove());ask=null
+  say(label,true)
+  try{await fn()}catch(e){say(e.message);menu()}
+  finally{busy=false;if(select)select.disabled=false}
+ }
+ function options(list,title='Ver opciones'){
+  const group=document.createElement('aside');log.append(group)
+  let parent=group
+  if(list.length>3){
+   parent=document.createElement('details');const summary=document.createElement('summary');summary.textContent=title;parent.append(summary);group.append(parent)
+   parent.ontoggle=()=>{if(parent.open)parent.scrollIntoView({block:'nearest'})}
+  }
+  for(const [label,fn] of list){
+   const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(label,fn);parent.append(b)
+  }
+  log.scrollTop=log.scrollHeight
+ }
+ let person=null
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+ function promptText(message,fn){
+  say(message);ask=fn;form.querySelector('input').focus()
+ }
+ async function directory(){
+  const groups=(await api('/clientes')).filter(g=>g.phone)
+  for(const [label,phone] of [['Martín','+12025550101'],['Lucas','+12025550102']]){
+   const match=groups.find(g=>g.phone===phone)
+   if(!match)groups.push({names:[label],phone,total:0,canceled:0})
+   else if(!match.names.includes(label))match.names.push(label)
+  }
+  return groups.sort((a,b)=>(b.total-b.canceled)-(a.total-a.canceled)||a.names[0].localeCompare(b.names[0]))
+ }
+ function choose(){
+  person=null
+  say('¿Para quién es la reserva?')
+  options([['Buscar cliente',search],['Frecuentes',frequent],['Cliente nuevo',newClient],['Sin identificar',()=>selectPerson('Sin identificar','')],['Compartir contacto',share]],'Elegir cliente')
+ }
+ function search(){
+  promptText('Escribí el nombre o los últimos 4 dígitos del teléfono.',async value=>{
+   const term=normalize(value),digits=term.replace(/[^0-9]/g,'')
+   const rows=(await directory()).filter(g=>digits?digits.length>=4&&g.phone.endsWith(digits):g.names.some(n=>normalize(n).includes(term)))
+   results(rows)
+  })
+ }
+ async function frequent(){
+  const rows=(await directory()).filter(g=>g.total>g.canceled)
+  if(rows.length)say('Ordenados por cantidad de reservas sin cancelar.')
+  results(rows)
+ }
+ function results(rows,offset=0){
+  if(!rows.length){
+   say('No encontré clientes. Podés buscar de nuevo o registrar uno.')
+   return options([['Buscar cliente',search],['Cliente nuevo',newClient],['Volver',choose]])
+  }
+  say('Elegí el cliente. Revisá el número antes de confirmar.')
+  const list=rows.slice(offset,offset+7).map((g,i)=>[(offset+i+1)+'. '+g.names[0].slice(0,12)+' · '+g.phone.slice(-4),()=>selectPerson(g.names[0],g.phone)])
+  if(offset)list.push(['Anteriores',()=>results(rows,offset-7)])
+  if(rows.length>offset+7)list.push(['Más clientes',()=>results(rows,offset+7)])
+  list.push(['Volver',choose])
+  options(list,'Ver clientes')
+ }
+ function selectPerson(label,phone){
+  person={label,phone}
+  say('Cliente · '+label+(phone?'\n'+phone:'')+'\nPodés volver al menú para cambiarlo.')
+  return days('book')
+ }
+ function newClient(){
+  promptText('Escribí el nombre del cliente.',label=>requestNumber(label))
+ }
+ function requestNumber(label){
+  if(!/^[\p{L}][\p{L} .'-]{0,39}$/u.test(label))return newClient()
+  promptText('Teléfono de '+label+' con código de país. Se guarda al confirmar la reserva.',raw=>identify(label,raw))
+ }
+ async function identify(label,raw){
+  const phone=raw.replace(/[ ()-]/g,'').replace(/^00/,'+').replace(/^(?=\d)/,'+')
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+   say('Revisá el número, incluido el código de país.')
+   return requestNumber(label)
+  }
+  const known=(await directory()).find(g=>g.phone===phone)
+  if(known){
+   say('Este teléfono ya está registrado para '+known.names.join(' / ')+' · '+phone)
+   return options([['Usar cliente',()=>selectPerson(known.names[0],phone)],['Corregir número',()=>requestNumber(label)],['Volver',choose]])
+  }
+  return selectPerson(label,phone)
+ }
+ function share(){
+  say('En esta demo elegí un contacto ficticio en formato .vcf. Solo se usarán el nombre y el teléfono.')
+  const group=document.createElement('aside'),file=document.createElement('input')
+  file.type='file';file.accept='.vcf,text/vcard';file.style.width='100%'
+  file.onchange=()=>run('Contacto compartido',async()=>{
+   const f=file.files[0]
+   if(!f||f.size>1000000)throw Error('Elegí un archivo de contacto de hasta 1 MB.')
+   const text=(await f.text()).replace(/\r?\n[ \t]/g,'')
+   const label=text.match(/^FN(?:;[^:\r\n]*)?:(.+)$/im)?.[1].trim()
+   const numbers=[...text.matchAll(/^TEL(?:;[^:\r\n]*)?:(?:tel:)?(.+)$/gim)].map(m=>m[1].trim())
+   if(!label||!numbers.length||!/^([\p{L}][\p{L} .'-]{0,39})$/u.test(label)||(text.match(/^BEGIN:VCARD/gim)||[]).length!==1)throw Error('Elegí una ficha individual con nombre y teléfono o usá Cliente nuevo.')
+   if(numbers.length===1)return identify(label,numbers[0])
+   say('¿Qué número de '+label+' querés usar?')
+   if(numbers.length>10)return requestNumber(label)
+   options(numbers.map(n=>[n,()=>identify(label,n)]),'Elegir número')
+  })
+  group.append(file);log.append(group);log.scrollTop=log.scrollHeight
+ }
+ function menu(){
+  person=null
+  say(staff?'¿Qué querés hacer?':'¡Hola! ⚽ ¿En qué te ayudamos?')
+  options(staff?[['Ver turnos de hoy',()=>show('list')],['Anotar turno',choose],['Registrar pago',()=>days('pay')]]:[['Reservar cancha',()=>days('book')],['Mis turnos',()=>days('mine')]])
+ }
+ async function days(task,offset=0){
+  const {today}=await api('/agenda')
+  say(task==='pay'?'¿De qué día es el cobro?':'¿Qué día querés consultar?')
+  const rows=Array.from({length:7},(_,i)=>{
+   const n=offset+i,d=new Date(Date.parse(today)+n*86400000).toISOString().slice(0,10)
+   return [(n===0?'Hoy · ':n===1?'Mañana · ':new Date(d).toLocaleDateString('es-AR',{weekday:'short',timeZone:'UTC'})+' · ')+fmt(d),()=>show(task,d)]
+  })
+  if(offset)rows.push(['Semana anterior',()=>days(task,offset-7)])
+  rows.push(['Semana siguiente',()=>days(task,offset+7)])
+  options(rows,'Elegir día')
+ }
+ async function show(task,d='',offset=0){
+  const a=await api('/agenda?day='+d),day=a.day
+  if(task==='book'){
+   say(fmt(day)+' · Cancha 1\n'+(a.slots.length?'60 minutos · $20.000\nElegí un horario libre.':'No quedan turnos libres.'))
+   const list=a.slots.slice(offset,offset+8).map(start=>[start+':00',()=>{
+    const book=(label,phone)=>confirmTurn({op:'book',day,start,label,phone},'¿Confirmás la reserva?\n'+fmt(day)+' · '+start+':00\nCancha 1 · $20.000'+(label?'\n'+label+(phone?' · '+phone:''):''))
+    if(!staff)return book()
+    if(!person)return choose()
+    return book(person.label,person.phone)
+   }])
+   if(offset)list.push(['Horarios anteriores',()=>show(task,day,0)])
+   if(a.slots.length>offset+8)list.push(['Más horarios',()=>show(task,day,offset+8)])
+   list.push(['Otro día',()=>days(task)])
+   return options(list,'Elegir horario')
+  }
+  const rows=a.rows.filter(r=>!r.canceled&&(staff||r.owner===select.value)&&(task!=='pay'||r.paid<r.total))
+  say(fmt(day)+'\n'+(rows.length?rows.map(r=>r.start+':00 · '+r.label+' · '+(r.total===r.paid?'Pagado':'Debe '+money(r.total-r.paid))).join('\n'):task==='pay'?'Sin cobros pendientes.':'Sin reservas.'))
+  const list=[]
+  for(const r of rows){
+   const base={day,id:r.id,fromDay:day,fromStart:r.start}
+   if(staff&&r.paid<r.total)list.push([r.start+':00 · '+r.label.slice(0,15),()=>confirmTurn({...base,op:'pay',before:r.paid,amount:r.total-r.paid},'¿Ya recibiste '+money(r.total-r.paid)+' de '+r.label+'?\n'+fmt(day)+' · '+r.start+':00\nSolo se registrará el cobro.')])
+   if(!staff&&!r.paid&&Date.parse(day)+r.start*3600000>a.now)list.push(['Cancelar '+r.start+':00',()=>confirmTurn({...base,op:'cancel'},'¿Cancelar el '+fmt(day)+' a las '+r.start+':00?')])
+  }
+  const page=list.slice(offset,offset+8)
+  if(list.length>8)page.push(['Otros turnos',()=>show(task,day,offset?0:8)])
+  page.push(['Otro día',()=>days(task)])
+  options(page,staff?'Elegir turno a cobrar':'Elegir turno')
+ }
+ function confirmTurn(b,text){
+  say(text)
+  options([['Sí, confirmar',async()=>{
+   await api('/agenda',{...b,role,profile:select?.value})
+   say(b.op==='pay'?'✓ Cobro registrado · '+money(b.amount)+'\nSaldo pendiente $0':b.op==='cancel'?'Turno cancelado.':'✓ Reserva confirmada\n'+fmt(b.day)+' · '+b.start+':00\nCancha 1 · Pagás $20.000 en la cancha.')
+   options([['Ver turnos',()=>show(staff?'list':'mine',b.day)],['Menú',menu]])
+   await notices()
+  }],['Volver al menú',menu]])
+ }
+ form.querySelector('button').onclick=()=>run('Menú',menu)
+ if(select)select.onchange=()=>{log.replaceChildren();menu()}
+ if(staff)form.onsubmit=e=>{
+  e.preventDefault();const input=form.querySelector('input'),s=input.value.trim()
+  if(!s||busy)return
+  input.value=''
+  const fn=ask
+  return run(s,()=>fn?fn(s):/pago|cobrar/i.test(s)?days('pay'):/anotar/i.test(s)?choose():/agenda|turnos/i.test(s)?show('list'):menu())
+ }
+ if(!staff){
+  shown=''
+  async function checkAttendance(){
+   if(busy)return
+   const rows=await api('/attendance')
+   if(busy)return
+   const phone=select.value==='lucas'?'+12025550102':'+12025550101'
+   const mine=rows.filter(r=>r.phone===phone)
+   const key=JSON.stringify(mine.map(r=>[r.id,r.start,r.confirmation.status,r.confirmation.deadline]))
+   if(key===shown)return
+   if(shown&&shown!=='[]'){log.querySelectorAll('aside').forEach(n=>n.remove());menu()}
+   shown=key
+   for(const r of mine){
+    const c=r.confirmation
+    if(c.status==='expired'){say('Tu turno de las '+r.start+':00 fue liberado por falta de confirmación.');continue}
+    if(c.status!=='pending')continue
+    say('⚽ ¿Venís hoy a las '+r.start+':00 a Il Calcio? Confirmá antes de las '+new Date(c.deadline).toISOString().slice(11,16)+' (Mendoza). Si no respondés, liberamos el horario.')
+    const body={id:r.id,start:r.start,day:r.day,deadline:c.deadline,role,profile:select.value}
+    options([['Sí, voy',async()=>{
+      await api('/agenda',{...body,op:'confirmAttendance'})
+      say('✓ Asistencia confirmada para las '+r.start+':00. ¡Te esperamos!')
+      menu()
+    }],['No puedo ir',()=>confirmTurn({...body,op:'cancel',fromDay:r.day,fromStart:r.start},'¿Cancelar solamente el turno de hoy a las '+r.start+':00?')]])
+   }
+  }
+  const poll=()=>checkAttendance().catch(()=>{})
+  select.onchange=()=>{log.replaceChildren();shown='';menu();poll()}
+  setInterval(poll,5000);poll()
+  const original=form.querySelector('button').onclick
+  form.querySelector('button').onclick=async()=>{await original();shown='';poll()}
+ }
+ menu();return say
+}
+let last=null
+const notify=mount('staff')
+mount('client')
+async function notices(){
+ try{
+  const rows=await api('/avisos')
+  for(const r of rows)if(last!==null&&r.id>last)notify(r.event+' · '+r.label+'\n'+fmt(r.day)+' · '+r.hour+':00')
+  last=Math.max(last||0,rows.at(-1)?.id||0)
+ }catch{}
+}
+notices();setInterval(notices,3000)
+</script></html>
+

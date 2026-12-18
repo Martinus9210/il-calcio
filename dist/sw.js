@@ -1,1 +1,0 @@
-self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetch(e.request))})

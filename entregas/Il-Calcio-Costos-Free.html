@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Il Calcio · Costos</title>
+<style>*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:20px;background:#eff3ed;color:#153a33;font:16px/1.45 system-ui}header,section{padding:22px;border-radius:20px;background:white;margin-bottom:16px}header{background:#112d27;color:white}h1,h2,p{margin:6px 0 12px}h2{font-size:20px}strong{color:#cef777;font-size:30px}small{letter-spacing:1px}#inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}input,button{padding:11px;border:1px solid #c5d6cd;border-radius:10px;font:inherit;width:100%;color:#0a6650}label{font-size:14px}button{width:auto;background:#cef777;cursor:pointer}table{border-collapse:collapse;width:100%}td,th{padding:10px 6px;border-bottom:1px solid #dee7e2;text-align:right}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:bold;background:#edf6df}section{overflow:auto}a{color:#116855}@media print{body{padding:0;font-size:12px}button{display:none}header,strong{color:black}section{break-inside:avoid;padding:8px}}</style>
+<header><small>IL CALCIO · TUNUYÁN / 18 DIC 2026</small><h1>Costos con Supabase Free</h1><div id="total"></div><div id="ars"></div></header>
+<section><h2>Supuestos editables</h2><p>Usá un mes representativo. Los campos en cero quedan fuera del presupuesto hasta que ingreses un importe. No se guardan los cambios al cerrar.</p><form id="inputs"></form><p id="count"></p><button onclick="location.reload()">Restablecer ejemplo</button> <button onclick="print()">Imprimir o guardar PDF</button></section>
+<section><h2>Grilla con Supabase Free · USD</h2><table><thead><tr><th>Concepto</th><th>Mes</th><th>12 meses</th></tr></thead><tbody id="grid"></tbody></table><p id="year"></p></section>
+<section><h2>Comparación mensual · USD</h2><table><thead><tr><th>Infraestructura</th><th>Fijos técnicos</th><th>Total mensual</th></tr></thead><tbody id="compare"></tbody></table><p>El plan base usa Render Hobby, un servicio Starter y Supabase Free. Las dos alternativas pagas se incluyen para comparar. En todos los casos se suman los mismos avisos, extras e impuestos estimados.</p></section>
+<section><h2>Qué está incluido</h2><p>Una cancha, un servidor para el bot y el panel, agenda, clientes, turnos fijos, cobros manuales y exportación CSV. Sin pasarela de pago, IA, intermediario ni dominio propio. Free requiere organizar respaldos externos. Cargá su costo en Otros. Se supone que el consumo queda dentro de las cuotas.</p>
+<p>Para números argentinos, el ejemplo supone plantillas aprobadas de utilidad. El porcentaje de confirmaciones representa la fracción de turnos que genera un pedido de confirmación facturable. Las bajas y los avisos al encargado se cargan como cantidades mensuales facturables. El recargo es una aproximación uniforme sobre gastos recurrentes. La puesta en marcha se agrega una sola vez, con impuestos incluidos. Ingresá el tipo de cambio efectivo para ver pesos.</p>
+<p>Fuentes consultadas el 18/12/2026 · <a href="https://whatsappbusiness.com/products/platform-pricing/">Meta</a> · <a href="https://www.gupshup.ai/resources/wp-content/uploads/2026/11/USD_Oct2026.pdf">Tarifario en USD de octubre</a> · <a href="https://render.com/pricing">Render</a> · <a href="https://supabase.com/pricing">Supabase</a></p></section>
+<script>
+const el=id=>document.getElementById(id)
+const fields=[['Turnos por día',10],['Días al mes',30],['Confirmaciones pagas (%)',100],['Bajas notificadas pagas / mes',30],['Avisos pagos al encargado / mes',30],['USD por mensaje de utilidad',0.026],['Línea · USD/mes',0],['Soporte · USD/mes',0],['Otros · USD/mes',0],['Recargo estimado (%)',0],['Puesta en marcha · USD',0],['ARS por USD',0]]
+el('inputs').innerHTML=fields.map(([l,v],i)=>'<label>'+l+'<input type="number" min="0" step="any" value="'+v+'" id="n'+i+'"></label>').join('')
+const fmt=n=>n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})
+function draw(){
+ const [daily,days,pct,cancel,staff,rate,line,support,other,tax,setup,fx]=fields.map((_,i)=>Math.max(0,Number(el('n'+i).value)))
+ if(days>31||pct>100||![daily,days,cancel,staff].every(Number.isInteger)){el('count').textContent='Revisá cantidades enteras, hasta 31 días y hasta 100 % de confirmaciones.';for(const k of ['total','ars','grid','compare','year'])el(k).textContent='';return}
+ const turns=daily*days,confirm=Math.round(turns*pct/100),msgs=confirm+cancel+staff
+ const extra=msgs*rate+line+support+other,cost=base=>(base+extra)*(1+tax/100),sum=cost(7)
+ el('count').textContent=turns+' turnos y '+msgs+' mensajes pagos al mes. '+(turns?'Costo por turno con Free USD '+fmt(sum/turns):'')
+ el('total').innerHTML='<strong>USD '+fmt(sum)+'</strong> / mes con Free · USD '+fmt(sum*12)+' / año'
+ el('ars').textContent=fx?'ARS '+fmt(sum*fx)+' al mes · ARS '+fmt((sum*12+setup)*fx)+' el primer año':''
+ const rows=[['Render Hobby',0],['Servidor Starter',7],['Supabase Free',0],['Confirmaciones ('+confirm+')',confirm*rate],['Cancelaciones ('+cancel+')',cancel*rate],['Encargado ('+staff+')',staff*rate],['Línea',line],['Soporte',support],['Otros',other],['Recargo',(7+extra)*tax/100],['Total recurrente',sum]]
+ const row=(l,a,b)=>'<tr><td>'+l+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td></tr>'
+ el('grid').innerHTML=rows.map(([l,v])=>row(l,v,v*12)).join('')
+ el('year').textContent='Primer año con puesta en marcha de USD '+fmt(setup)+' incluida en el cálculo final · USD '+fmt(sum*12+setup)
+ el('compare').innerHTML=[['Hobby + Supabase Free',7],['Hobby + Supabase Pro',32],['Pro + Supabase Pro',57]].map(([l,v])=>row(l,v,cost(v))).join('')
+}
+el('inputs').oninput=draw;draw()
+</script></html>

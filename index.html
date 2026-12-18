@@ -1,0 +1,98 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Il Calcio · Tunuyán</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4%;background:#eef3ed;color:#123e36;font:16px system-ui}header,nav,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}small{letter-spacing:2px;font-weight:bold}h1{margin:4px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}section{background:white;border-radius:20px;padding:22px;margin-top:18px;overflow:auto}h2{margin:0 0 15px;font-size:21px}button,input,a,select{font:inherit;padding:11px;border:0;border-radius:10px;background:#def1e4;color:#154238;cursor:pointer}button:hover,a:hover,.primary{background:#12644e;color:white}input{background:white;border:1px solid #aec5bc}p{line-height:1.55}.bubble{background:#f2f6f0;padding:14px;border-radius:3px 16px 16px 16px}.line{padding:10px 0;border-bottom:1px solid #dae7df}.line b{margin-right:auto}.stats{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;background:#103e36;color:white}.stats b{font-size:23px;display:block;color:#ceef9e}table{width:100%;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #ddd}#msg{color:#934022;font-weight:bold}
+</style>
+<style>body{background:#f4f6f1;margin:auto;max-width:1130px;padding:0 20px 40px;color:#122f27;font:15px/1.5 Arial,sans-serif}header,.brand,nav,.hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0;background:none;color:inherit}.brand{font:bold italic 24px Arial;letter-spacing:-1px}nav{margin:0;padding:0}nav a{background:transparent;font-weight:bold;text-decoration:none;padding:10px;color:inherit}nav a:hover{background:#ccf66d;color:#112d27;border-radius:12px}.hero{background:#112d27;color:white;position:relative;overflow:hidden;padding:26px;border-radius:20px;isolation:isolate}.hero svg{position:absolute;height:100%;right:0;z-index:-1}.hero small{color:#ccf66d}.hero h1{margin:2px 0;font-size:32px}.hero input{color:#112d27}main{padding:0;margin:0;max-width:none}@media(max-width:750px){.hero svg{opacity:.23;right:-110px}body{padding:0 12px 24px}nav{gap:2px}nav a{padding:7px}}</style><header><div class="brand"><img id=clubMark src=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTEyZDI3Ii8+PHBhdGggZmlsbD0iI2NjZjY2ZCIgZD0iTTI1IDIxSDQwTDMxIDc5SDE2Wk01MCAyMUg4Nkw4MyAzNUg2Mkw1NyA2NUg3OUw3NiA3OUg0MFoiLz48L3N2Zz4NCg== width=44 alt=""> IL CALCIO</div><nav><a href="/admin">Agenda</a><a href="/admin/clientes">Clientes</a><a href="/admin/fijos">Turnos fijos</a><a href="/">WhatsApp</a></nav></header><div class="hero"><svg viewBox="0 0 460 180" aria-hidden="true"><g transform="rotate(-20 240 90)" stroke="#77a991" fill="#205740" stroke-width="2"><rect x="107" y="-55" width="325" height="310"/><path d="M107 90H432"/><circle cx="269" cy="90" r="52"/><circle cx="269" cy="90" r="4" fill="white"/></g><g stroke="#14372b" stroke-width="3"><circle cx="308" cy="99" r="65" fill="#0b2b21" opacity=".5"/><circle cx="301" cy="87" r="65" fill="#cefa71"/><path fill="#14372b" d="M265 69L293 49 321 69 310 102 276 102ZM241 61L256 70 245 100 237 96ZM319 26L345 40 335 48 314 38ZM364 78L348 84 346 111 359 114ZM273 145L276 130 307 130 316 150Z"/><path fill="none" d="M256 70L265 69M293 49L297 31 315 33M321 69L348 84M310 102L307 130M276 102L256 117 276 130M256 117L245 100M346 111L327 137 313 141"/></g></svg><div><small>TUNUYÁN · ADMINISTRACIÓN LOCAL</small><h1>Agenda diaria</h1><input type=date id=day aria-label="Fecha"></div></div>
+<p>Cancha 1 · 60 minutos · $20.000 · Hora de Mendoza</p>
+<section class=stats id=stats></section><div id=msg role=status></div>
+<main><section hidden><h2>Cliente</h2><label>Cliente de prueba <select id="profile" onchange="switchUser()"><option value="cliente">Martín</option><option value="lucas">Lucas</option></select></label>
+ <form onsubmit="chat();return false" style="display:flex;gap:6px;margin-top:12px"><input style="min-width:0;flex:1" id="text" required placeholder="¿Mañana a las 21?" aria-label="Mensaje"><button class="primary">Enviar</button></form>
+ <p id="reply" role="status"></p><p class=bubble id=question></p><nav id=slots></nav><div id=mine></div></section>
+<section><h2>Gestión de turnos</h2><nav><button onclick="today()">Ver turnos de hoy</button><button onclick="mode='book';draw()">Anotar turno</button><button class=primary onclick="mode='pay';draw()">Registrar pago</button></nav><p class=bubble id=notice></p><div id=staff></div><p><a href="#planilla">Ver planilla ↓</a></p></section></main>
+<section id=planilla><header><h2>Agenda diaria</h2><a id=csv>Descargar CSV</a></header><p id=hours></p><table><thead><tr><th>Hora</th><th>Cliente y origen</th><th>Estado</th><th>Reservado</th><th>Cobrado</th><th>Pendiente</th></tr></thead><tbody id=rows></tbody></table></section>
+<p>Datos ficticios · Los cobros se registran sin mover dinero. Las ausencias conservan el saldo.</p>
+<script>
+const el=id=>document.getElementById(id),money=v=>'$'+v.toLocaleString('es-AR')
+let profile='cliente',pending
+function switchUser(){
+ profile=el('profile').value;pending=null;el('reply').textContent='';el('text').value='';draw()
+}
+function chat(){
+ const input=el('text'),reply=el('reply')
+ const s=input.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f¿?¡!,]/g,'').trim()
+ input.value=''
+ if(s==='si'||s==='confirmar'){
+   if(!pending)return reply.textContent='Primero elegí un horario.'
+   const b=pending;pending=null;reply.textContent='';return refresh(b)
+ }
+ pending=null
+ if(s==='no')return reply.textContent='Listo, no reservé nada.'
+ const match=s.match(/^(?:(?:hola|buenas) *)?(?:(?:tenes|hay|quiero|quiero reservar|reservar|horarios|turnos|disponibilidad) *)?(?:(?:un )?(?:cancha|turno) *)?(?:para *)?(hoy|manana|pasado manana)? *(?:(?:a las|a la|las) *)?(\d{1,2})?(?::00| *hs?)?$/)
+ if(!match||(!match[1]&&!match[2]&&!/^(hola|buenas|horarios|turnos|disponibilidad)$/.test(s)))return reply.textContent='Probá con “mañana”, “hoy a las 20” o “21:00”.'
+ const day=match[1]?new Date(Date.parse(a.today)+86400000*['hoy','manana','pasado manana'].indexOf(match[1])).toISOString().slice(0,10):a.day
+ const start=Number(match[2])
+ el('day').value=day
+ reply.textContent=''
+ const user=profile
+ refresh().then(ok=>{
+   if(!ok||profile!==user||!match[2])return
+   if(!a.slots.includes(start))return reply.textContent='Ese horario no está disponible. Elegí otro abajo.'
+   pending={role:'client',op:'book',day,start,profile}
+   reply.textContent='¿Confirmás el '+day+' a las '+start+':00 por $20.000? Escribí sí o no.'
+ })
+}
+let a,mode='list',seq=0
+async function refresh(body){
+ const n=++seq
+ try{
+ const res=await fetch('/agenda?day='+el('day').value,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const data=await res.json()
+ if(data.error)throw Error(data.error)
+ if(n!==seq)return
+ a=data;el('day').value=a.day;draw()
+ if(body)el('msg').textContent=body.op==='pay'?'Cobro registrado por '+money(body.amount):body.op==='book'?'Turno confirmado a las '+body.start+':00.':body.op==='move'?'Turno reprogramado a las '+body.start+':00.':'Agenda actualizada.';return true
+ }catch(e){el('msg').textContent=e.message}
+}
+function today(){pending=null;el('reply').textContent='';el('day').value='';mode='list';refresh()}
+el('day').onchange=()=>{pending=null;el('reply').textContent='';el('msg').textContent='';mode='list';refresh()}
+function book(start,role){
+ pending=null;el('reply').textContent=''
+ const label=role==='staff'?prompt('Nombre del cliente de prueba'):undefined
+ if(role==='staff'&&!label)return
+ const phone=role==='staff'?prompt('Teléfono con código de país (opcional)',''):undefined
+ if(phone===null)return
+ if(confirm('¿Confirmás el '+a.day+' a las '+start+':00 por $20.000?'))refresh({day:a.day,start,role,op:'book',profile,label,phone})}
+function action(id,op,role='staff'){
+ const r=a.rows.find(x=>x.id===id),due=r.total-r.paid
+ if(op==='move'){
+ const day=prompt('Nueva fecha (AAAA-MM-DD)',a.day)
+ if(!day)return
+ const h=prompt('Nueva hora entera (9 a 23)')
+ if(!h)return
+ if(confirm('¿Mover a '+r.label+' al '+day+' a las '+h+':00?'))refresh({op,role,id,day,start:Number(h),fromDay:r.day,fromStart:r.start})
+ return
+ }
+ const amount=due
+ if(confirm((op==='pay'?'¿Registrar '+money(amount):op==='cancel'?'¿Cancelar el turno':'¿Marcar ausencia')+' de las '+r.start+':00?'))refresh({id,op,role,profile,amount,before:r.paid,day:a.day})
+}
+function draw(){
+ const active=a.rows.filter(r=>!r.canceled),paid=active.reduce((s,r)=>s+r.paid,0),total=active.reduce((s,r)=>s+r.total,0)
+ el('stats').innerHTML=Object.entries({Reservado:money(total),Cobrado:money(paid),Pendiente:money(total-paid),Ocupación:active.length+'/15 h',Cancelados:a.rows.length-active.length,Ausencias:active.filter(r=>r.absent).length}).map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+ const buttons=role=>a.slots.map(h=>`<button onclick="book(${h},'${role}')">${h}:00</button>`).join('')||'Sin horarios disponibles. Elegí otra fecha.'
+ el('question').textContent='¡Hola! Estos son los horarios libres para el '+a.day.split('-').reverse().join('/')+'. Podés cambiar la fecha arriba.'
+ el('slots').innerHTML=buttons('client')
+ const origin=r=>r.label+' · '+(r.manual?'Manual':'WhatsApp')
+ const line=(r,role)=>`<div class=line><b>${r.start}:00 · ${origin(r)}</b>${r.paid===r.total?'Pagado':'Faltan '+money(r.total-r.paid)}
+ ${role==='staff'&&Date.parse(a.day)+r.start*3600000>a.now?`<button onclick="action(${r.id},'move')">Mover</button>`:''}
+ ${!r.paid&&Date.parse(a.day)+r.start*3600000>a.now?`<button onclick="action(${r.id},'cancel','${role}')">Cancelar</button>`:''}
+ ${role==='staff'&&mode==='pay'&&r.paid<r.total?`<button onclick="action(${r.id},'pay')">Cobrar saldo</button>`:''}
+ ${role==='staff'&&!r.absent&&Date.parse(a.day)+r.end*3600000<=a.now?`<button onclick="action(${r.id},'absent')">Ausente</button>`:''}</div>`
+ el('mine').innerHTML=active.filter(r=>r.owner===profile).map(r=>line(r,'client')).join('')
+ el('notice').textContent=mode==='book'?'Elegí el horario para la reserva manual.':mode==='pay'?'Elegí el turno y el importe a registrar.':'Movimientos · '+(a.rows.map(r=>r.start+':00 '+(r.canceled?'cancelación':'reserva '+origin(r))).join(' · ')||'Sin reservas')
+ el('staff').innerHTML=mode==='book'?'<nav>'+buttons('staff')+'</nav>':active.map(r=>line(r,'staff')).join('')
+ el('csv').href='/csv?day='+a.day
+ el('hours').textContent='Horas reservadas · '+(active.map(r=>r.start+':00').join(' / ')||'Ninguna')
+ el('rows').innerHTML=a.rows.map(r=>'<tr>'+[r.start+':00',origin(r),r.canceled?'Cancelado':r.absent?'Ausente':({pending:'Espera confirmación',confirmed:'Asistencia confirmada',review:'Revisar'}[r.confirmation?.status]||'Reservado'),money(r.canceled?0:r.total),money(r.paid),money(r.canceled?0:r.total-r.paid)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+}
+refresh();setInterval(()=>{if(document.activeElement!==el('day'))refresh()},4000)
+</script></html>
